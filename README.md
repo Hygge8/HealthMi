@@ -1,8 +1,14 @@
 # HealthMi
 
+[![iOS CI](https://github.com/Hygge8/HealthMi/actions/workflows/ios-ci.yml/badge.svg)](https://github.com/Hygge8/HealthMi/actions/workflows/ios-ci.yml)
+[![Release](https://img.shields.io/github/v/release/Hygge8/HealthMi?label=Release)](https://github.com/Hygge8/HealthMi/releases)
+[![Platform: iOS 17+](https://img.shields.io/badge/Platform-iOS%2017.0%2B-000000.svg?logo=apple)](project.yml)
+[![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138.svg?logo=swift&logoColor=white)](project.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-把小米运动健康（Mi Fitness）云端的健康数据，写入 Apple 健康（HealthKit）的纯 iOS App。
+**中文** | [English](README_EN.md) | [真机安装指南](docs/INSTALL_zh-CN.md) | [更新日志](CHANGELOG.md)
+
+把小米运动健康（Mi Fitness）云端的健康数据同步写入 Apple 健康（HealthKit），并提供 30 天睡眠模式分析的纯 iOS SwiftUI 应用。
 
 ## 功能特性
 
@@ -23,7 +29,7 @@
 
 `HealthMi` 用 Swift 重新实现了已验证的开源工具 [mi-fitness-mcp-cn](tools/mi-fitness-mcp-cn) 的取数逻辑：
 
-1. **登录**：用小米账号 `userId` / `passToken`（account.xiaomi.com 的 Cookie）经 `serviceLogin` 换取 `ssecurity` 与会话 Cookie；
+1. **登录**：用小米账号 `userId` / `passToken`（`account.xiaomi.com` 的 Cookie）经 `serviceLogin` 换取 `ssecurity` 与会话 Cookie；
 2. **签名请求**：每个请求用 `signed_nonce = SHA256(ssecurity||nonce)` 做 RC4 加密 + SHA1 签名，调用 `hlth.io.mi.com` 的 `get_fitness_data_by_time` / `get_sport_records_by_time`；
 3. **数据映射**：步数/距离/卡路里、心率（含静息）、睡眠（含分期）、血氧、呼吸频率、心率变异性、体重/体脂/BMI/肌肉量/基础代谢、运动记录、压力 → HealthKit 类型（压力无对应类型，存 App 内）；
 4. **幂等写入**：每个样本带 `HKMetadataKeyExternalUUID`，按类型+时间区间查重后**一次批量保存**（复刻 [healthloom.app](https://github.com/wpowiertowski/healthloom.app) 的 `HealthKitWriter` 模式）。
@@ -38,13 +44,13 @@
 | 心率采样 / 静息 | `heartRate` / `restingHeartRate` | count/min |
 | 睡眠 | `sleepAnalysis` | inBed + 分期（awake / AsleepCore / AsleepDeep / AsleepREM），不写整晚 asleep 聚合 |
 | 血氧 | `oxygenSaturation` | **百分比 → 分数**（98% → 0.98） |
-| 呼吸频率（睡眠均値） | `respiratoryRate` | count/min |
+| 呼吸频率（睡眠均值） | `respiratoryRate` | count/min |
 | 心率变异性（睡眠 HRV） | `heartRateVariabilitySDNN` | ms |
 | 体重 / 体脂 / BMI / 肌肉量 / 基础代谢 | `bodyMass` / `bodyFatPercentage` / `bodyMassIndex` / `leanBodyMass` / `basalEnergyBurned` | 体脂百分比 → 分数 |
 | 运动 | `HKWorkout` | 关键词映射 `HKWorkoutActivityType`，关联平均/最大心率样本 |
 | 压力 | App 内 SwiftData 展示 | HealthKit 无对应类型，存 App 内不写入 HealthKit |
 
-> abnormal_heart_beat 暂无 HealthKit 对应类型，未纳入（数据仍可从小米云端读到）。
+> `abnormal_heart_beat` 暂无 HealthKit 对应类型，未纳入（数据仍可从小米云端读到）。
 
 ## 睡眠模式分析
 
@@ -58,7 +64,7 @@
 
 ## 目录结构
 
-```
+```text
 project.yml          XcodeGen 工程定义（改配置后 xcodegen generate 重新生成）
 HealthMi/
   App/               入口、引导、主界面、Keychain 凭据、App 状态
@@ -73,7 +79,8 @@ HealthMi/
   Sync/              同步引擎、SwiftData 游标、后台任务、压力存储、日志、迁移
   Support/           Info.plist、HealthKit entitlement、通知管理、统一日志
   Resources/         资源（AppIcon 等）
-HealthMiTests/       加密向量 / 解析 / 映射 / 引擎 / 游标 / 区域 单测
+HealthMiTests/       加密向量 / 解析 / 映射 / 引擎 / 游标 / 睡眠 / 区域 单测
+docs/                安装与使用文档
 tools/               已验证的 Python 参考实现（mi-fitness-mcp-cn）
 ```
 
@@ -82,12 +89,16 @@ tools/               已验证的 Python 参考实现（mi-fitness-mcp-cn）
 - Xcode 16+（Swift 6.0）
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen)（`brew install xcodegen`）
 - iOS 17.0+（部署目标）
-- 真机写入 HealthKit 需要付费开发者账号
+- 真机写入 HealthKit 需要付费 Apple Developer 账号
 
 ## 构建与测试
 
 ```bash
-# 生成工程（首次或改 project.yml 后）
+# 克隆仓库
+git clone https://github.com/Hygge8/HealthMi.git
+cd HealthMi
+
+# 生成工程（首次或修改 project.yml 后）
 xcodegen generate
 
 # 编译（iOS 模拟器）
@@ -96,13 +107,19 @@ xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
 
 # 运行单测（对某一台已创建的模拟器）
 xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
-  -destination 'platform=iOS Simulator,name=iPhone 17' test
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' test
 
 # 真机构建（需自己的开发团队）
 xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
   -destination 'platform=iOS,id=<设备UDID>' \
   DEVELOPMENT_TEAM=<团队ID> -allowProvisioningUpdates build
 ```
+
+## 获取未签名 IPA（Releases / GitHub Actions）
+
+- 正式版本可在 [Releases](https://github.com/Hygge8/HealthMi/releases) 页面下载 `HealthMi-Sleep-unsigned.ipa`；
+- 最新 `main` 分支的构建产物可在 [GitHub Actions](https://github.com/Hygge8/HealthMi/actions/workflows/ios-ci.yml) 的 `HealthMi-Sleep-unsigned-IPA` Artifact 中获取；
+- 该 IPA 为**未签名构建产物**，需要你使用自己的 Apple Developer 证书重签名或直接用 Xcode 真机编译安装（注意：启用 HealthKit 权限需要具备 HealthKit Capability 的签名描述文件）。详细步骤见 [中文安装指南](docs/INSTALL_zh-CN.md)。
 
 ## 使用
 
@@ -122,7 +139,7 @@ xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
 ## 注意事项
 
 - **非官方接口**：本项目通过小米**非官方私有 API**（`account.xiaomi.com` / `hlth.io.mi.com`）读取数据，非小米官方产品，接口随时可能变更或失效；请自行评估使用风险，勿高频请求。`passToken` 等同账号凭证，请妥善保管，本项目仅在设备本地 Keychain 中保存，不会上传。
-- **passToken 有效期短**：过期后同步会报「登录被拒绝（code=70016）」，重新登录 account.xiaomi.com 复制新 token 更新即可。
+- **passToken 有效期短**：过期后同步会报「登录被拒绝（code=70016）」，重新登录 `account.xiaomi.com` 更新凭据即可。
 - **HealthKit 仅 iOS 可用**：原生 macOS App 无法写 HealthKit（需 Mac Catalyst + entitlement），因此本方案做成纯 iOS。
 - **后台同步**：已接入 `BGAppRefreshTask`（每小时周期刷新），模拟器不触发，需真机验证。用户从多任务划掉 App 后后台任务不触发，直到再次打开 App。
 - **真机部署**：把 `project.yml` 里的 `PRODUCT_BUNDLE_IDENTIFIER` 换成你自己的，并在 Xcode 中配置开发团队（HealthKit entitlement 需要付费开发者账号）。
@@ -133,7 +150,12 @@ xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
 
 ## 测试说明
 
-`MiCryptoTests` 使用 `tools/mi-fitness-mcp-cn`（已验证的 Python 实现）作为"预言机"生成固定向量，保证 Swift 移植的 RC4/签名算法与 Python 逐字节一致，不依赖网络。`SleepAnalyzerTests` 覆盖跨午夜、重复/重叠分期、作息波动和午睡排除；`SyncEngineTests` 验证窗口计算逻辑（首次/增量/回填），`SyncStateStoreTests` 验证游标记录与清除，`MiRegionTests` 验证区域配置。可选的真实 API 集成测试需要提供有效凭据，未包含在默认单测中。
+`MiCryptoTests` 使用 `tools/mi-fitness-mcp-cn`（已验证的 Python 实现）作为“预言机”生成固定向量，保证 Swift 移植的 RC4/签名算法与 Python 逐字节一致，不依赖网络。`SleepAnalyzerTests` 覆盖跨午夜、重复/重叠分期、作息波动和午睡排除；`SyncEngineTests` 验证窗口计算逻辑（首次/增量/回填），`SyncStateStoreTests` 验证游标记录与清除，`MiRegionTests` 验证区域配置。可选的真实 API 集成测试需要提供有效凭据，未包含在默认单测中。
+
+## 贡献与安全
+
+- 参与开发与提交 PR 请参考 [CONTRIBUTING.md](CONTRIBUTING.md)；
+- 安全策略与凭据隐私说明见 [SECURITY.md](SECURITY.md)。
 
 ## 许可证
 
