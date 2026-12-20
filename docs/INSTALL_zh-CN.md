@@ -1,4 +1,4 @@
-# HealthMi Sleep 安装与使用
+# HealthMi 安装与使用指南
 
 ## 1. 准备
 
@@ -7,7 +7,14 @@
 - Apple Developer 账号。写入 HealthKit 的真机签名建议使用付费开发者团队；
 - 小米运动健康账号及可用的登录 Cookie。
 
-仓库已包含可直接打开的 `HealthMi.xcodeproj`。如果修改了 `project.yml` 或新增源码文件，也可以先运行：
+克隆仓库（已包含可直接打开的 `HealthMi.xcodeproj`）：
+
+```bash
+git clone https://github.com/Hygge8/HealthMi.git
+cd HealthMi
+```
+
+如果修改了 `project.yml` 或新增源码文件，也可以先运行：
 
 ```bash
 brew install xcodegen
@@ -16,9 +23,11 @@ xcodegen generate
 
 ## 2. 真机安装
 
+### 方式 A：通过 Xcode 源码编译签名（推荐）
+
 1. 用 Xcode 打开 `HealthMi.xcodeproj`；
 2. 选中 `HealthMi` Target → `Signing & Capabilities`；
-3. 将 Bundle Identifier 改为你账号下唯一的值，例如 `com.yourname.HealthMiSleep`；
+3. 将 Bundle Identifier 改为你账号下唯一的值，例如 `com.yourname.HealthMi`；
 4. 在 Team 中选择你的 Apple Developer 团队，确认 HealthKit Capability 已存在；
 5. 用数据线或无线调试连接 iPhone，选择该 iPhone 作为运行目标；
 6. 点击 Run。首次安装若提示开发者不受信任，按 iPhone 系统提示完成信任。
@@ -28,10 +37,15 @@ xcodegen generate
 ```bash
 xcodebuild -project HealthMi.xcodeproj -scheme HealthMi \
   -destination 'platform=iOS,id=<设备UDID>' \
-  PRODUCT_BUNDLE_IDENTIFIER=com.yourname.HealthMiSleep \
+  PRODUCT_BUNDLE_IDENTIFIER=com.yourname.HealthMi \
   DEVELOPMENT_TEAM=<团队ID> \
   -allowProvisioningUpdates build
 ```
+
+### 方式 B：下载 CI 构建的未签名 IPA 重签名安装
+
+1. 前往仓库 [Releases](https://github.com/Hygge8/HealthMi/releases) 或 [GitHub Actions](https://github.com/Hygge8/HealthMi/actions/workflows/ios-ci.yml) 下载 `HealthMi-Sleep-unsigned.ipa`；
+2. 使用自己的 Apple Developer 证书与包含 HealthKit Capability 的描述文件对其进行重签名后安装到 iPhone。
 
 ## 3. 首次使用
 
