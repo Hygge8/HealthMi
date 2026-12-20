@@ -1,3 +1,4 @@
 # Mark bundled third-party Python reference implementation as vendored
 # so GitHub language statistics accurately reflect the native iOS Swift codebase.
+tools/mi-fitness-mcp-cn/* linguist-vendored
 tools/mi-fitness-mcp-cn/** linguist-vendored
