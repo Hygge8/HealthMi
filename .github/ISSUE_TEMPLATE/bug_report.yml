@@ -1,0 +1,62 @@
+name: Bug 反馈 / Bug Report
+description: 反馈同步失败、崩溃、数据异常或睡眠分析问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先脱敏，**切勿粘贴真实的 `passToken`、Cookie 或个人账号密码**。
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / Describe the bug
+      description: 请清晰描述遇到的问题以及预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 打开 HealthMi
+        2. 选择区域 ...
+        3. 点击「立即增量同步」/ 进入「睡眠模式分析」
+        4. 出现错误 ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HealthMi 版本 / App version
+      placeholder: 例如 v1.2.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 设备与系统环境 / Environment
+      placeholder: 例如 iPhone 16 Pro / iOS 18.x / Xcode 16.x
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: 小米账号区域 / Xiaomi region
+      options:
+        - 中国大陆 (cn)
+        - 国际 / 全球 (i2)
+        - 新加坡 (sg)
+        - 欧洲 (de)
+        - 俄罗斯 (ru)
+        - 美国 (us)
+        - 不涉及 / N/A
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志或截图 / Sanitized logs or screenshots
+      description: 可附上 App 内同步历史日志或控制台报错（请务必移除 Cookie / passToken）。
+    validations:
+      required: false
