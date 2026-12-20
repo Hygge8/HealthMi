@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安装与使用指南 / Install Guide (zh-CN)
+    url: https://github.com/Hygge8/HealthMi/blob/main/docs/INSTALL_zh-CN.md
+    about: 真机签名安装、首次同步与常见问题排查
+  - name: 安全漏洞私密报告 / Security Advisories
+    url: https://github.com/Hygge8/HealthMi/security/advisories/new
+    about: 发现安全问题请通过私密通道报告，勿在公开 Issue 中披露凭据
